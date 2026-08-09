@@ -1,5 +1,5 @@
 # DO NOT EDIT: created by update.sh from Dockerfile-alpine.template
-FROM php:8.4-fpm-alpine3.25
+FROM php:8.4-fpm-alpine3.24
 
 # entrypoint.sh and cron.sh dependencies
 RUN set -ex; \
@@ -105,7 +105,6 @@ RUN { \
     { \
         echo 'apc.serializer=igbinary'; \
         echo 'session.serialize_handler=igbinary'; \
-        echo 'session.upload_progress.enabled=0'; \
     } >> "${PHP_INI_DIR}/conf.d/docker-php-ext-igbinary.ini"; \
     \
     { \
@@ -125,23 +124,40 @@ RUN { \
 
 
 
-ENV NEXTCLOUD_VERSION 33.0.12
+ENV NEXTCLOUD_VERSION 33.0.10
+
+# When set, the enterprise archive is downloaded from this URL instead of the
+# community tarball.
+ARG ENTERPRISE_ARCHIVE_URL=""
 
 RUN set -ex; \
     apk add --no-cache --virtual .fetch-deps \
         bzip2 \
         gnupg \
+        unzip \
     ; \
     \
-    curl -fsSL -o nextcloud.tar.bz2 "https://github.com/nextcloud-releases/server/releases/download/v33.0.12/nextcloud-33.0.12.tar.bz2"; \
-    curl -fsSL -o nextcloud.tar.bz2.asc "https://github.com/nextcloud-releases/server/releases/download/v33.0.12/nextcloud-33.0.12.tar.bz2.asc"; \
+    if [ -n "$ENTERPRISE_ARCHIVE_URL" ]; then \
+        archive=nextcloud.zip; \
+        archiveUrl="$ENTERPRISE_ARCHIVE_URL"; \
+        ascUrl="$ENTERPRISE_ARCHIVE_URL.asc"; \
+    else \
+        archive=nextcloud.tar.bz2; \
+        archiveUrl="https://github.com/nextcloud-releases/server/releases/download/v33.0.10/nextcloud-33.0.10.tar.bz2"; \
+        ascUrl="https://github.com/nextcloud-releases/server/releases/download/v33.0.10/nextcloud-33.0.10.tar.bz2.asc"; \
+    fi; \
+    curl -fsSL -o "$archive" "$archiveUrl"; \
+    curl -fsSL -o "$archive.asc" "$ascUrl"; \
     export GNUPGHOME="$(mktemp -d)"; \
 # gpg key from https://nextcloud.com/nextcloud.asc
     gpg --batch --keyserver keyserver.ubuntu.com  --recv-keys 28806A878AE423A28372792ED75899B9A724937A; \
-    gpg --batch --verify nextcloud.tar.bz2.asc nextcloud.tar.bz2; \
-    tar -xjf nextcloud.tar.bz2 -C /usr/src/; \
+    gpg --batch --verify "$archive.asc" "$archive"; \
+    case "$archive" in \
+        *.zip) unzip -q "$archive" -d /usr/src/ ;; \
+        *) tar -xjf "$archive" -C /usr/src/ ;; \
+    esac; \
     gpgconf --kill all; \
-    rm nextcloud.tar.bz2.asc nextcloud.tar.bz2; \
+    rm "$archive" "$archive.asc"; \
     rm -rf "$GNUPGHOME" /usr/src/nextcloud/updater; \
     mkdir -p /usr/src/nextcloud/data; \
     mkdir -p /usr/src/nextcloud/custom_apps; \
