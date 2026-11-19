@@ -114,6 +114,7 @@ RUN { \
     { \
         echo 'apc.serializer=igbinary'; \
         echo 'session.serialize_handler=igbinary'; \
+        echo 'session.upload_progress.enabled=0'; \
     } >> "${PHP_INI_DIR}/conf.d/docker-php-ext-igbinary.ini"; \
     \
     { \
@@ -148,7 +149,7 @@ RUN { \
     } > /etc/apache2/conf-available/apache-limits.conf; \
     a2enconf apache-limits
 
-ENV NEXTCLOUD_VERSION 33.0.10
+ENV NEXTCLOUD_VERSION 33.0.11
 
 # When set, the enterprise archive is downloaded from this URL instead of the
 # community tarball.
@@ -169,8 +170,8 @@ RUN set -ex; \
         ascUrl="$ENTERPRISE_ARCHIVE_URL.asc"; \
     else \
         archive=nextcloud.tar.bz2; \
-        archiveUrl="https://github.com/nextcloud-releases/server/releases/download/v33.0.10/nextcloud-33.0.10.tar.bz2"; \
-        ascUrl="https://github.com/nextcloud-releases/server/releases/download/v33.0.10/nextcloud-33.0.10.tar.bz2.asc"; \
+        archiveUrl="https://github.com/nextcloud-releases/server/releases/download/v33.0.11/nextcloud-33.0.11.tar.bz2"; \
+        ascUrl="https://github.com/nextcloud-releases/server/releases/download/v33.0.11/nextcloud-33.0.11.tar.bz2.asc"; \
     fi; \
     curl -fsSL -o "$archive" "$archiveUrl"; \
     curl -fsSL -o "$archive.asc" "$ascUrl"; \
