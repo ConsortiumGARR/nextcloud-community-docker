@@ -149,7 +149,7 @@ RUN { \
     } > /etc/apache2/conf-available/apache-limits.conf; \
     a2enconf apache-limits
 
-ENV NEXTCLOUD_VERSION 35.0.3
+ENV NEXTCLOUD_VERSION 35.0.4
 
 # When set, the enterprise archive is downloaded from this URL instead of the
 # community tarball.
@@ -170,8 +170,8 @@ RUN set -ex; \
         ascUrl="$ENTERPRISE_ARCHIVE_URL.asc"; \
     else \
         archive=nextcloud.tar.bz2; \
-        archiveUrl="https://github.com/nextcloud-releases/server/releases/download/v35.0.3/nextcloud-35.0.3.tar.bz2"; \
-        ascUrl="https://github.com/nextcloud-releases/server/releases/download/v35.0.3/nextcloud-35.0.3.tar.bz2.asc"; \
+        archiveUrl="https://github.com/nextcloud-releases/server/releases/download/v35.0.4/nextcloud-35.0.4.tar.bz2"; \
+        ascUrl="https://github.com/nextcloud-releases/server/releases/download/v35.0.4/nextcloud-35.0.4.tar.bz2.asc"; \
     fi; \
     curl -fsSL -o "$archive" "$archiveUrl"; \
     curl -fsSL -o "$archive.asc" "$ascUrl"; \
